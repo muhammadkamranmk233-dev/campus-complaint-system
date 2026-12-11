@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin Dashboard</h2>
+<a href="/logout" class="btn btn-outline-danger btn-sm mb-3">Log out</a>
+<div class="table-responsive">
+<table class="table table-bordered bg-white">
+  <tr><th>ID</th><th>Student</th><th>Category</th><th>Complaint</th><th>Status</th></tr>
+  {% for c in complaints %}
+  <tr>
+    <td>{{ c.complaint_id }}</td>
+    <td>{{ c.student_id }}</td>
+    <td>{{ c.category }}</td>
+    <td><b>{{ c.subject }}</b><br>{{ c.description }}</td>
+    <td>
+      <form method="post" class="d-flex gap-2">
+        <input type="hidden" name="complaint_id" value="{{ c.complaint_id }}">
+        <select class="form-select" name="status">
+          {% for s in statuses %}
+          <option {% if s == c.status %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-primary btn-sm">Update</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

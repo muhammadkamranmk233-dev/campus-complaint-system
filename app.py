@@ -1,9 +1,13 @@
 import os
 import mysql.connector
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, session
+from werkzeug.security import check_password_hash
 
 app = Flask(__name__)
+app.secret_key = os.urandom(24)
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 CATEGORIES = ["Classroom", "Laboratory", "Cleanliness", "IT Facility"]
+STATUSES = ["Pending", "In Progress", "Resolved"]
 
 def get_db():
     return mysql.connector.connect(
@@ -70,6 +74,52 @@ def search():
             if not complaint:
                 error = "No complaint found with this ID."
     return render_template("search.html", complaint=complaint, error=error)
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+    if request.method == "POST":
+        db = get_db()
+        cursor = db.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM admin WHERE username = %s",
+                       (request.form.get("username", "").strip(),))
+        admin = cursor.fetchone()
+        db.close()
+        if admin and check_password_hash(admin["password_hash"],
+                                         request.form.get("password", "")):
+            session["admin_id"] = admin["admin_id"]
+            return redirect("/admin")
+        error = "Wrong username or password."
+    return render_template("login.html", error=error)
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/login")
+@app.route("/admin", methods=["GET", "POST"])
+def admin_page():
+    if "admin_id" not in session:
+        return redirect("/login")
+
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+
+    if request.method == "POST":
+        status = request.form.get("status", "")
+        if status in STATUSES:
+            cursor.execute(
+                "UPDATE complaint SET status = %s, updated_by = %s "
+                "WHERE complaint_id = %s",
+                (status, session["admin_id"], request.form.get("complaint_id")),
+            )
+            db.commit()
+        db.close()
+        return redirect("/admin")
+
+    cursor.execute("SELECT * FROM complaint ORDER BY complaint_id DESC")
+    rows = cursor.fetchall()
+    db.close()
+    return render_template("admin.html", complaints=rows, statuses=STATUSES)
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
