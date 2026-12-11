@@ -39,7 +39,17 @@ def index():
             db.close()
     return render_template("index.html", categories=CATEGORIES,
                            message=message, error=error)
-
+@app.route("/complaints")
+def complaints():
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT complaint_id, category, created_at, status "
+        "FROM complaint ORDER BY complaint_id DESC"
+    )
+    rows = cursor.fetchall()
+    db.close()
+    return render_template("complaints.html", complaints=rows)
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",

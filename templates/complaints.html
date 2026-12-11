@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>All Complaints</h2>
+<table class="table table-bordered bg-white">
+  <tr><th>ID</th><th>Category</th><th>Date</th><th>Status</th></tr>
+  {% for c in complaints %}
+  <tr>
+    <td>{{ c.complaint_id }}</td>
+    <td>{{ c.category }}</td>
+    <td>{{ c.created_at.strftime('%d-%m-%Y') }}</td>
+    <td>{{ c.status }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4">No complaints yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
