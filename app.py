@@ -50,6 +50,26 @@ def complaints():
     rows = cursor.fetchall()
     db.close()
     return render_template("complaints.html", complaints=rows)
+
+@app.route("/search")
+def search():
+    complaint_id = request.args.get("id", "").strip()
+    complaint = error = None
+    if complaint_id:
+        if not complaint_id.isdecimal():
+            error = "Please enter a valid numeric ID."
+        else:
+            db = get_db()
+            cursor = db.cursor(dictionary=True)
+            cursor.execute(
+                "SELECT * FROM complaint WHERE complaint_id = %s",
+                (complaint_id,),
+            )
+            complaint = cursor.fetchone()
+            db.close()
+            if not complaint:
+                error = "No complaint found with this ID."
+    return render_template("search.html", complaint=complaint, error=error)
 if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
