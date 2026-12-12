@@ -1,29 +1,39 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Admin Dashboard</h2>
-<a href="/logout" class="btn btn-outline-danger btn-sm mb-3">Log out</a>
-<div class="table-responsive">
-<table class="table table-bordered bg-white">
-  <tr><th>ID</th><th>Student</th><th>Category</th><th>Complaint</th><th>Status</th></tr>
-  {% for c in complaints %}
-  <tr>
-    <td>{{ c.complaint_id }}</td>
-    <td>{{ c.student_id }}</td>
-    <td>{{ c.category }}</td>
-    <td><b>{{ c.subject }}</b><br>{{ c.description }}</td>
-    <td>
-      <form method="post" class="d-flex gap-2">
-        <input type="hidden" name="complaint_id" value="{{ c.complaint_id }}">
-        <select class="form-select" name="status">
-          {% for s in statuses %}
-          <option {% if s == c.status %}selected{% endif %}>{{ s }}</option>
-          {% endfor %}
-        </select>
-        <button class="btn btn-primary btn-sm">Update</button>
-      </form>
-    </td>
-  </tr>
-  {% endfor %}
-</table>
+<div class="panel">
+  <h2>Admin Dashboard</h2>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat"><h3>{{ complaints|length }}</h3>Total</div></div>
+    <div class="col-6 col-md-3"><div class="stat"><h3>{{ complaints|selectattr('status','equalto','Pending')|list|length }}</h3>Pending</div></div>
+    <div class="col-6 col-md-3"><div class="stat"><h3>{{ complaints|selectattr('status','equalto','In Progress')|list|length }}</h3>In Progress</div></div>
+    <div class="col-6 col-md-3"><div class="stat"><h3>{{ complaints|selectattr('status','equalto','Resolved')|list|length }}</h3>Resolved</div></div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>ID</th><th>Student</th><th>Category</th><th>Complaint</th><th>Status</th><th>Update</th></tr></thead>
+      {% for c in complaints %}
+      <tr>
+        <td>{{ c.complaint_id }}</td>
+        <td>{{ c.student_id }}</td>
+        <td>{{ c.category }}</td>
+        <td><b>{{ c.subject }}</b><br>{{ c.description }}</td>
+        <td><span class="status {{ c.status|lower|replace(' ', '-') }}">{{ c.status }}</span></td>
+        <td>
+          <form method="post" class="d-flex gap-2">
+            <input type="hidden" name="complaint_id" value="{{ c.complaint_id }}">
+            <select class="form-select form-select-sm" name="status">
+              {% for s in statuses %}
+              <option {% if s == c.status %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-primary btn-sm">Update</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
 </div>
 {% endblock %}
