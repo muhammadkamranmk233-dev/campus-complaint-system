@@ -1,16 +1,23 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Submit a Complaint</h2>
-{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
-{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
-<form method="post">
-  <input class="form-control mb-3" name="student_id" placeholder="Student name or ID" maxlength="100" required>
-  <select class="form-select mb-3" name="category" required>
-    <option value="">Select category</option>
-    {% for c in categories %}<option>{{ c }}</option>{% endfor %}
-  </select>
-  <input class="form-control mb-3" name="subject" placeholder="Subject" maxlength="150" required>
-  <textarea class="form-control mb-3" name="description" placeholder="Description" rows="4" required></textarea>
-  <button class="btn btn-primary">Submit</button>
-</form>
+<div class="hero">
+  <h1>Campus Complaint Management System</h1>
+  <p class="lead">Report campus problems and track their progress easily.</p>
+</div>
+
+<div class="panel">
+  <h2>Submit a Complaint</h2>
+  {% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+  {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+  <form method="post">
+    <input class="form-control mb-3" name="student_id" placeholder="Student name or ID" maxlength="100" required>
+    <select class="form-select mb-3" name="category" required>
+      <option value="">Select category</option>
+      {% for c in categories %}<option>{{ c }}</option>{% endfor %}
+    </select>
+    <input class="form-control mb-3" name="subject" placeholder="Subject" maxlength="150" required>
+    <textarea class="form-control mb-3" name="description" placeholder="Description" rows="4" required></textarea>
+    <button class="btn btn-primary">Submit</button>
+  </form>
+</div>
 {% endblock %}
