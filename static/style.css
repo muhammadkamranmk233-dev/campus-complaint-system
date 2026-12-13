@@ -43,3 +43,10 @@ footer { margin-top: auto; background: var(--navy); color: #fff; text-align: cen
 .hero { background: rgba(11,36,71,.6); border-radius: 12px; padding: 18px; }
 .panel h2 { color: #0b2447 !important; }
 main > h2 { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+.stat { color: #fff; border-top: none; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.stat h3 { color: #fff; font-size: 2rem; }
+
+.row > div:nth-child(1) .stat { background: #0b2447; }
+.row > div:nth-child(2) .stat { background: #e0a800; }
+.row > div:nth-child(3) .stat { background: #0d6efd; }
+.row > div:nth-child(4) .stat { background: #198754; }
